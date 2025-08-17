@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Explorer</title>
+  <style>
+    body {
+      margin: 0;
+      background: #e9e9ef;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #222;
+    }
+    .header-bar {
+      background: #2d3a4b;
+      color: #fff;
+      padding: 18px 0;
+      text-align: center;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+    .main-content {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    .product-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(44,62,80,0.08);
+      width: 260px;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.2s;
+      position: relative;
+    }
+    .card:hover {
+      box-shadow: 0 8px 32px rgba(44,62,80,0.16);
+    }
+    .card-image {
+      width: 100%;
+      height: 180px;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+      overflow: hidden;
+    }
+    .card-image img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .card-body {
+      padding: 18px 16px 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 0 0 8px 0;
+      color: #2d3a4b;
+      min-height: 44px;
+    }
+    .card-price {
+      font-size: 1.05rem;
+      color: #1e7e34;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .card-footer {
+      font-size: 0.93rem;
+      color: #666;
+      margin-top: 8px;
+      min-height: 36px;
+    }
+    .loader {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 180px;
+      font-size: 1.2rem;
+      color: #2d3a4b;
+    }
+    @media (max-width: 600px) {
+      .main-content {
+        margin: 18px auto;
+      }
+      .card {
+        width: 98vw;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header-bar">Shop Explorer</div>
+  <div class="main-content">
+    <div id="loader" class="loader">Loading products...</div>
+    <div id="product-list" class="product-list" style="display:none;"></div>
+  </div>
+  <script>
+    const loader = document.getElementById('loader');
+    const productList = document.getElementById('product-list');
+
+    function createCard(product) {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const imgDiv = document.createElement('div');
+      imgDiv.className = 'card-image';
+      const img = document.createElement('img');
+      img.src = product.thumbnail;
+      img.alt = product.title;
+      imgDiv.appendChild(img);
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+
+      const title = document.createElement('div');
+      title.className = 'card-title';
+      title.textContent = product.title;
+
+      const price = document.createElement('div');
+      price.className = 'card-price';
+      price.textContent = `$${product.price}`;
+
+      const footer = document.createElement('div');
+      footer.className = 'card-footer';
+      footer.textContent = product.brand;
+
+      body.appendChild(title);
+      body.appendChild(price);
+      body.appendChild(footer);
+
+      card.appendChild(imgDiv);
+      card.appendChild(body);
+      return card;
+    }
+
+    async function loadProducts() {
+      try {
+        const res = await fetch('https://dummyjson.com/products');
+        const data = await res.json();
+        productList.innerHTML = '';
+        data.products.forEach(product => {
+          productList.appendChild(createCard(product));
+        });
+        loader.style.display = 'none';
+        productList.style.display = 'flex';
+      } catch (e) {
+        loader.textContent = 'Failed to load products.';
+      }
+    }
+    loadProducts();
+  </script>
+</body>
+</html>
